@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pin Seeker</title>
+<meta name="description" content="Free daily golf games: guess the mystery tour pro, name the Masters champion, and play Higher or Lower with major wins.">
+<meta property="og:title" content="Pin Seeker: daily golf games">
+<meta property="og:description" content="Guess the mystery tour pro in 8 tries. New puzzle every day.">
+<meta property="og:url" content="https://pinseeker.net/">
+<meta property="og:image" content="https://pinseeker.net/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Crect width='52' height='52' rx='10' fill='%23145c38'/%3E%3Crect x='22' y='8' width='3' height='36' fill='%23fff'/%3E%3Cpath d='M25 9 L42 15 L25 22 Z' fill='%23f2c230'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a Sunday-afternoon leaderboard, crisp and a little competitive
+   IDEA: the hand-operated tournament scoreboard by the 18th green
+   PICTURE: each game board, set in a green scoreboard housing
+   COLOUR and TYPE: fairway green, scoreboard white, flag yellow; Barlow Condensed + Barlow
+   LAYOUT: one column, game switcher in the header, cross-promo cards at the foot of every game */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3ec,#0b1a12);--ink:light-dark(#10241a,#e8efe9);--mute:light-dark(#5b6d62,#93a79a);
+--green:#145c38;--green2:light-dark(#1b7046,#1b6b43);--board:light-dark(#ffffff,#12281c);--line:light-dark(#d5ded7,#244232);
+--hit:#2f9e57;--near:#e3b521;--bad:#c8453a;--miss:light-dark(#c9d1cb,#2c3f34);--missink:light-dark(#33443a,#c9d6cd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--green);color:#fff;padding:20px max(5vw,16px) 0}
+.hwrap{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:16px}
+.hwrap svg{flex:none;width:52px;height:52px}
+h1{font:800 44px/1.05 "Barlow Condensed",sans-serif;margin:0;letter-spacing:.5px}
+.sub{margin:2px 0 0;color:#cfe6d7;font-size:16px}
+nav{max-width:760px;margin:16px auto 0;display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#cfe6d7;text-decoration:none;font:600 16px Barlow,sans-serif;padding:12px 16px;border-radius:10px 10px 0 0;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:20px max(4vw,12px) 48px}
+section[hidden]{display:none}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;min-height:44px;border:2px solid var(--green2);background:transparent;color:var(--ink);font:600 16px Barlow,sans-serif;border-radius:10px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--green2);color:#fff}
+.box{background:var(--board);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 6px 18px rgba(10,40,25,.08)}
+.info{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px;color:var(--mute);margin-bottom:10px}
+.info b{color:var(--ink)}
+.search{position:relative}
+#q{width:100%;min-height:50px;font:500 17px Barlow,sans-serif;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--hit)}
+#list{position:absolute;left:0;right:0;top:54px;z-index:5;margin:0;padding:4px;list-style:none;background:var(--board);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+#list:empty{display:none}
+#list li{padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#list li small{color:var(--mute)}
+#list li.on,#list li:hover{background:var(--miss)}
+.heads,.row .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.heads{margin:16px 0 6px;font:600 13px Barlow,sans-serif;color:var(--mute);text-align:center}
+.row{margin-bottom:10px}
+.row .nm{font:700 20px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.t{border-radius:8px;min-height:54px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:600 15px/1.15 Barlow,sans-serif;background:var(--miss);color:var(--missink);animation:flip .35s ease both}
+.t.hit{background:var(--hit);color:#fff}.t.near{background:var(--near);color:#2a2100}
+.t i{font-style:normal;font-size:13px;opacity:.85}
+@keyframes flip{from{transform:rotateX(90deg)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.t{animation:none}}
+.slot{height:54px;border:2px dashed var(--line);border-radius:8px;margin-bottom:10px;display:flex;align-items:center;padding-left:12px;color:var(--mute);font-size:14px}
+.done{text-align:center;padding:8px 0 4px}
+.done h2{font:800 32px/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.done p{margin:0 0 12px;color:var(--mute)}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 20px;border:0;border-radius:10px;background:var(--green2);color:#fff;font:600 16px Barlow,sans-serif;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,a:focus-visible,#list li:focus-visible{outline:3px solid var(--near);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.stat{text-align:center;background:var(--board);border:1px solid var(--line);border-radius:12px;padding:10px 4px}
+.stat b{display:block;font:800 30px/1 "Barlow Condensed",sans-serif}
+.stat span{font-size:13px;color:var(--mute)}
+.how{margin-top:18px;font-size:15px;color:var(--mute)}
+.how summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
+.key{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+/* Green Jacket */
+.year{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 4px}
+.year svg{width:56px;height:56px;flex:none}
+.year b{font:800 64px/1 "Barlow Condensed",sans-serif;color:var(--green2)}
+.q2{text-align:center;margin:0 0 14px;color:var(--mute)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choices button{min-height:56px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 17px Barlow,sans-serif;cursor:pointer;padding:6px 10px}
+.choices button:hover:not(:disabled){border-color:var(--hit)}
+.choices button.right{background:var(--hit);border-color:var(--hit);color:#fff}
+.choices button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.choices button:disabled{cursor:default}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px}
+.dots span{width:14px;height:14px;border-radius:50%;background:var(--miss)}
+.dots .y{background:var(--hit)}.dots .n{background:var(--bad)}.dots .c{outline:2px solid var(--ink);outline-offset:2px}
+.next{display:flex;justify-content:center;margin-top:14px;min-height:44px}
+/* Higher or Lower */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.card{border-radius:12px;padding:16px 10px;text-align:center;background:var(--green);color:#fff;display:flex;flex-direction:column;justify-content:center;min-height:190px}
+.card.b{background:var(--green2)}
+.card .who{font:800 26px/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.card .meta{font-size:14px;color:#cfe6d7;margin:0 0 10px}
+.card .num{font:800 56px/1 "Barlow Condensed",sans-serif;color:#f2c230}
+.card .lab{font-size:14px;color:#cfe6d7}
+.vsl{align-self:center;font:800 22px "Barlow Condensed",sans-serif;color:var(--mute)}
+.hlb{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.hlb button{min-height:44px;border:0;border-radius:10px;font:600 16px Barlow,sans-serif;cursor:pointer;background:#fff;color:var(--green)}
+.score{display:flex;justify-content:center;gap:24px;margin-top:14px;font-size:15px;color:var(--mute)}
+.score b{font:800 26px "Barlow Condensed",sans-serif;color:var(--ink);margin-left:4px}
+/* Cross-promo */
+.promo{margin-top:24px}
+.promo h3{font:800 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pc{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);background:var(--board);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:72px}
+.pc:hover{border-color:var(--hit)}
+.pc svg{flex:none;width:44px;height:44px}
+.pc b{display:block;font:700 19px/1.1 "Barlow Condensed",sans-serif}
+.pc span{font-size:14px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:600px){h1{font-size:36px}.t{font-size:14px;min-height:50px}.heads{font-size:12px}.hwrap svg{width:42px;height:42px}
+.pgrid,.choices{grid-template-columns:minmax(0,1fr)}.card{min-height:170px;padding:12px 6px}.card .who{font-size:21px}.card .num{font-size:46px}.year b{font-size:54px}nav a{padding:10px 12px;font-size:15px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-pin" viewBox="0 0 52 52"><ellipse cx="26" cy="46" rx="18" ry="4" fill="#0c3f26"/><ellipse cx="26" cy="45" rx="5" ry="1.6" fill="#05230f"/><rect x="24.5" y="6" width="2.5" height="39" rx="1" fill="#fff"/><path d="M27 7 L45 13 L27 20 Z" fill="#f2c230"/><circle cx="18" cy="43" r="3.2" fill="#fff"/></symbol>
+<symbol id="i-jacket" viewBox="0 0 52 52"><path d="M16 8 L26 14 L36 8 L46 16 L42 26 L38 24 L38 46 L14 46 L14 24 L10 26 L6 16 Z" fill="#1f7a46"/><path d="M26 14 L20 30 L26 46 L32 30 Z" fill="#165c35"/><path d="M22 10 L26 14 L30 10" fill="none" stroke="#fff" stroke-width="2"/><circle cx="33" cy="22" r="3" fill="#f2c230"/></symbol>
+<symbol id="i-hl" viewBox="0 0 52 52"><rect x="4" y="10" width="20" height="32" rx="4" fill="#145c38"/><rect x="28" y="10" width="20" height="32" rx="4" fill="#2f9e57"/><path d="M14 30 L14 20 M10 24 L14 20 L18 24" stroke="#f2c230" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 22 L38 32 M34 28 L38 32 L42 28" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+</svg>
+<header>
+<div class="hwrap"><svg aria-hidden="true"><use href="#i-pin" id="hicon"/></svg>
+<div><h1 id="title">Pin Seeker</h1><p class="sub" id="tagline">Guess the mystery tour pro in 8 tries.</p></div></div>
+<nav aria-label="Games">
+<a href="#pin-seeker" data-v="pin-seeker">Pin Seeker</a>
+<a href="#green-jacket" data-v="green-jacket">Green Jacket</a>
+<a href="#higher-lower" data-v="higher-lower">Higher or Lower</a>
+</nav>
+</header>
+<main>
+
+<section id="v-pin-seeker">
+<div class="tabs" role="group" aria-label="Mode">
+<button id="mDaily" aria-pressed="true">Daily</button>
+<button id="mUnl" aria-pressed="false">Unlimited</button>
+</div>
+<div class="box">
+<div class="info"><span id="label"></span><span>Guess <b id="count">0</b>/8</span></div>
+<div class="search" id="searchWrap">
+<input id="q" type="text" autocomplete="off" placeholder="Type a golfer's name…" aria-label="Guess a golfer" role="combobox" aria-controls="list" aria-expanded="false">
+<ul id="list" role="listbox"></ul>
+</div>
+<div class="heads"><span>Country</span><span>Born</span><span>Majors</span><span>Tour</span><span>Hand</span></div>
+<div id="rows"></div>
+<div id="end"></div>
+</div>
+<div class="stats" id="stats"></div>
+<details class="how"><summary>How to play</summary>
+<p>Pick any golfer to see how they compare with today's mystery pro.
+<span class="key" style="background:var(--hit)"></span>exact match,
+<span class="key" style="background:var(--near)"></span>close (same region, born within 3 years, or within 1 major),
+<span class="key" style="background:var(--miss)"></span>no match. Arrows point toward the answer. A new daily golfer arrives at midnight Eastern; Unlimited never touches your streak.</p>
+<p>Majors and tours are as of November 2026.</p>
+</details>
+<div class="promo" data-for="pin-seeker"></div>
+</section>
+
+<section id="v-green-jacket" hidden>
+<div class="box">
+<div class="info"><span id="jLabel"></span><span id="jProg"></span></div>
+<div id="jBody"></div>
+</div>
+<div class="stats" id="jStats"></div>
+<details class="how"><summary>How to play</summary>
+<p>Five Masters years a day, 1990 to 2026. Pick who won the green jacket that year. Finish the daily five, then keep practicing as long as you like.</p>
+</details>
+<div class="promo" data-for="green-jacket"></div>
+</section>
+
+<section id="v-higher-lower" hidden>
+<div class="box">
+<div class="info"><span>Endless</span><span>Who has more majors?</span></div>
+<div id="hBody"></div>
+</div>
+<details class="how"><summary>How to play</summary>
+<p>The left golfer's major count is showing. Does the right golfer have more or fewer? Get it right and they slide over; keep the run going as long as you can. Counts are men's majors as of November 2026.</p>
+</details>
+<div class="promo" data-for="higher-lower"></div>
+</section>
+
+<footer style="text-align:center;font-size:14px;color:var(--mute);padding:8px 0 0"><a href="privacy.html" style="color:var(--mute)">Privacy policy</a> · Not affiliated with any golf tour or tournament.</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const P=[
+["Scottie Scheffler","USA",1996,4,"PGA Tour","R"],["Rory McIlroy","N. Ireland",1989,6,"PGA Tour","R"],
+["Jon Rahm","Spain",1994,2,"LIV","R"],["Bryson DeChambeau","USA",1993,2,"LIV","R"],
+["Xander Schauffele","USA",1993,2,"PGA Tour","R"],["Collin Morikawa","USA",1997,2,"PGA Tour","R"],
+["Justin Thomas","USA",1993,2,"PGA Tour","R"],["Brooks Koepka","USA",1990,5,"PGA Tour","R"],
+["Jordan Spieth","USA",1993,3,"PGA Tour","R"],["Dustin Johnson","USA",1984,2,"LIV","R"],
+["Hideki Matsuyama","Japan",1992,1,"PGA Tour","R"],["Matt Fitzpatrick","England",1994,1,"PGA Tour","R"],
+["Brian Harman","USA",1987,1,"PGA Tour","L"],["Patrick Cantlay","USA",1992,0,"PGA Tour","R"],
+["Tommy Fleetwood","England",1991,0,"PGA Tour","R"],["Viktor Hovland","Norway",1997,0,"PGA Tour","R"],
+["Ludvig Åberg","Sweden",1999,0,"PGA Tour","R"],["Shane Lowry","Ireland",1987,1,"PGA Tour","R"],
+["Jason Day","Australia",1987,1,"PGA Tour","R"],["Justin Rose","England",1980,1,"PGA Tour","R"],
+["Adam Scott","Australia",1980,1,"PGA Tour","R"],["Phil Mickelson","USA",1970,6,"LIV","L"],
+["Tiger Woods","USA",1975,15,"PGA Tour","R"],["Cameron Smith","Australia",1993,1,"LIV","R"],
+["Tony Finau","USA",1989,0,"PGA Tour","R"],["Sam Burns","USA",1996,0,"PGA Tour","R"],
+["Max Homa","USA",1990,0,"PGA Tour","R"],["Tom Kim","South Korea",2002,0,"PGA Tour","R"],
+["Sungjae Im","South Korea",1998,0,"PGA Tour","R"],["Tyrrell Hatton","England",1991,0,"LIV","R"],
+["Sahith Theegala","USA",1997,0,"PGA Tour","R"],["Cameron Young","USA",1997,0,"PGA Tour","R"],
+["Keegan Bradley","USA",1986,1,"PGA Tour","R"],["Gary Woodland","USA",1984,1,"PGA Tour","R"],
+["Sergio Garcia","Spain",1980,1,"LIV","R"],["Wyndham Clark","USA",1993,2,"PGA Tour","R"],
+["Ryan Fox","New Zealand",1987,1,"PGA Tour","R"],["Aaron Rai","England",1995,1,"PGA Tour","R"],
+["J.J. Spaun","USA",1990,1,"PGA Tour","R"],["Bubba Watson","USA",1978,2,"LIV","L"],
+["Akshay Bhatia","USA",2002,0,"PGA Tour","L"],["Joaquin Niemann","Chile",1998,0,"LIV","R"],
+["Chris Gotterup","USA",1999,0,"PGA Tour","R"],["Rickie Fowler","USA",1988,0,"PGA Tour","R"],
+["Russell Henley","USA",1989,0,"PGA Tour","R"],["Sepp Straka","Austria",1993,0,"PGA Tour","R"],
+["Robert MacIntyre","Scotland",1996,0,"PGA Tour","L"],
+["Martin Kaymer","Germany",1984,2,"LIV","R"],["Louis Oosthuizen","South Africa",1982,1,"LIV","R"],
+["Charl Schwartzel","South Africa",1984,1,"LIV","R"],["Graeme McDowell","N. Ireland",1979,1,"LIV","R"],
+["Branden Grace","South Africa",1988,0,"LIV","R"],["Dean Burmester","South Africa",1989,0,"LIV","R"],
+["Talor Gooch","USA",1991,0,"LIV","R"],["Lee Westwood","England",1973,0,"LIV","R"],
+["Ian Poulter","England",1976,0,"LIV","R"],["Paul Casey","England",1977,0,"LIV","R"],
+["Marc Leishman","Australia",1983,0,"LIV","R"],["Thomas Pieters","Belgium",1992,0,"LIV","R"],
+["Thomas Detry","Belgium",1993,0,"LIV","R"],["Byeong Hun An","South Korea",1991,0,"LIV","R"],
+["Anirban Lahiri","India",1987,0,"LIV","R"],["Abraham Ancer","Mexico",1991,0,"LIV","R"],
+["Carlos Ortiz","Mexico",1991,0,"LIV","R"],["Sebastián Muñoz","Colombia",1993,0,"LIV","R"],
+["David Puig","Spain",2001,0,"LIV","R"],["Caleb Surratt","USA",2003,0,"LIV","R"],
+["Tom McKibbin","N. Ireland",2002,0,"LIV","R"],["Anthony Kim","USA",1985,0,"LIV","R"],
+["Brendan Steele","USA",1983,0,"LIV","R"],
+["Zach Johnson","USA",1976,2,"PGA Tour","R"],["Webb Simpson","USA",1985,1,"PGA Tour","R"],
+["Lucas Glover","USA",1979,1,"PGA Tour","R"],["Will Zalatoris","USA",1996,0,"PGA Tour","R"],
+["Harris English","USA",1989,0,"PGA Tour","R"],["Billy Horschel","USA",1986,0,"PGA Tour","R"],
+["Si Woo Kim","South Korea",1995,0,"PGA Tour","R"],["Corey Conners","Canada",1992,0,"PGA Tour","R"],
+["Taylor Pendrith","Canada",1991,0,"PGA Tour","R"],["Nick Taylor","Canada",1988,0,"PGA Tour","R"],
+["Mackenzie Hughes","Canada",1990,0,"PGA Tour","R"],["Adam Hadwin","Canada",1987,0,"PGA Tour","R"],
+["Min Woo Lee","Australia",1998,0,"PGA Tour","R"],["Kurt Kitayama","USA",1992,0,"PGA Tour","R"],
+["Denny McCarthy","USA",1993,0,"PGA Tour","R"],["Maverick McNealy","USA",1995,0,"PGA Tour","R"],
+["Ben Griffin","USA",1996,0,"PGA Tour","R"],["J.T. Poston","USA",1993,0,"PGA Tour","R"],
+["Daniel Berger","USA",1993,0,"PGA Tour","R"],["Keith Mitchell","USA",1992,0,"PGA Tour","R"],
+["Nicolai Højgaard","Denmark",2001,0,"PGA Tour","R"],["Stephan Jaeger","Germany",1989,0,"PGA Tour","R"],
+["Harry Hall","England",1997,0,"PGA Tour","R"],["Jhonattan Vegas","Venezuela",1984,0,"PGA Tour","R"],
+["Emiliano Grillo","Argentina",1992,0,"PGA Tour","R"]
+];
+const MASTERS=[[1990,"Nick Faldo"],[1991,"Ian Woosnam"],[1992,"Fred Couples"],[1993,"Bernhard Langer"],[1994,"José María Olazábal"],[1995,"Ben Crenshaw"],[1996,"Nick Faldo"],[1997,"Tiger Woods"],[1998,"Mark O'Meara"],[1999,"José María Olazábal"],[2000,"Vijay Singh"],[2001,"Tiger Woods"],[2002,"Tiger Woods"],[2003,"Mike Weir"],[2004,"Phil Mickelson"],[2005,"Tiger Woods"],[2006,"Phil Mickelson"],[2007,"Zach Johnson"],[2008,"Trevor Immelman"],[2009,"Ángel Cabrera"],[2010,"Phil Mickelson"],[2011,"Charl Schwartzel"],[2012,"Bubba Watson"],[2013,"Adam Scott"],[2014,"Bubba Watson"],[2015,"Jordan Spieth"],[2016,"Danny Willett"],[2017,"Sergio Garcia"],[2018,"Patrick Reed"],[2019,"Tiger Woods"],[2020,"Dustin Johnson"],[2021,"Hideki Matsuyama"],[2022,"Scottie Scheffler"],[2023,"Jon Rahm"],[2024,"Scottie Scheffler"],[2025,"Rory McIlroy"],[2026,"Rory McIlroy"]];
+const JNAMES=[...new Set(MASTERS.map(m=>m[1]))];
+const GAMES={
+ "pin-seeker":{t:"Pin Seeker",tag:"Guess the mystery tour pro in 8 tries.",icon:"i-pin",blurb:"Guess the mystery pro in 8 tries"},
+ "green-jacket":{t:"Green Jacket",tag:"Name the Masters champion from the year.",icon:"i-jacket",blurb:"Name the Masters champ from the year"},
+ "higher-lower":{t:"Higher or Lower",tag:"More majors or fewer? Keep the run alive.",icon:"i-hl",blurb:"More majors or fewer? Build a streak"}
+};
+const REG={"USA":"Americas","Chile":"Americas","Canada":"Americas","Mexico":"Americas","Colombia":"Americas","Venezuela":"Americas","Argentina":"Americas","Japan":"Asia","South Korea":"Asia","India":"Asia","Australia":"Oceania","New Zealand":"Oceania","South Africa":"Africa"};
+const reg=c=>REG[c]||"Europe";
+const SITE="https://pinseeker.net",MAX=8,KEY="pinseeker-v1";
+/* Daily puzzles roll over at 12:00am Eastern for everyone, wherever they are */
+function nyParts(){const o={};new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>{if(x.type!=="literal")o[x.type]=+x.value});return o}
+function nyDay(){const o=nyParts();return Math.round((Date.UTC(o.year,o.month-1,o.day)-Date.UTC(2026,10,30))/864e5)}
+function untilNext(){const o=nyParts();const left=86400-((o.hour%24)*3600+o.minute*60+o.second);const h=Math.floor(left/3600),m=Math.floor(left%3600/60);return h+"h "+m+"m"}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const today=nyDay();
+const dayNo=Math.max(today,0)+1;
+const order=shuffle(P.map((_,i)=>i),rng(2026));
+const dailyIdx=order[((today%P.length)+P.length)%P.length];
+
+let store={stats:{played:0,wins:0,streak:0,best:0,last:null},daily:{day:null,g:[]}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stats)store=s}catch(e){}
+store.jk=store.jk||{day:null,a:[],played:0,correct:0};
+store.hl=store.hl||{best:0};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+if(store.daily.day!==today||store.daily.a!==P[dailyIdx][0])store.daily={day:today,a:P[dailyIdx][0],g:[]};
+if(store.jk.day!==today){store.jk.day=today;store.jk.a=[]}
+
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200)}
+function copy(txt){try{navigator.clipboard.writeText(txt).then(()=>toast("Copied, now paste it in the group chat"),()=>toast("Couldn't copy"))}catch(e){toast("Couldn't copy")}}
+
+/* ---------- Pin Seeker ---------- */
+let mode="daily",answer=dailyIdx,guesses=store.daily.g.slice(),over=false;
+function cmp(g,a){
+  const G=P[g],A=P[a];
+  return[G[1]===A[1]?"hit":reg(G[1])===reg(A[1])?"near":"miss",
+  G[2]===A[2]?"hit":Math.abs(G[2]-A[2])<=3?"near":"miss",
+  G[3]===A[3]?"hit":Math.abs(G[3]-A[3])<=1?"near":"miss",
+  G[4]===A[4]?"hit":"miss",G[5]===A[5]?"hit":"miss"];
+}
+const arrow=(g,a)=>g===a?"":g<a?" ↑":" ↓";
+function rowHTML(g){
+  const G=P[g],A=P[answer],c=cmp(g,answer);
+  const v=[esc(G[1]),G[2]+'<i>'+arrow(G[2],A[2])+'</i>',G[3]+'<i>'+arrow(G[3],A[3])+'</i>',esc(G[4]),G[5]==="L"?"Lefty":"Righty"];
+  return '<div class="row"><p class="nm">'+esc(G[0])+'</p><div class="tiles">'+v.map((x,i)=>'<div class="t '+c[i]+'" style="animation-delay:'+i*70+'ms">'+x+'</div>').join('')+'</div></div>';
+}
+function render(){
+  $("label").textContent=mode==="daily"?"Daily #"+dayNo:"Unlimited";
+  $("count").textContent=guesses.length;
+  const won=guesses.includes(answer);over=won||guesses.length>=MAX;
+  $("rows").innerHTML=guesses.length?guesses.slice().reverse().map(rowHTML).join(''):'<div class="slot">Your guesses show up here, newest on top.</div>';
+  $("searchWrap").style.display=over?"none":"";
+  if(over){
+    const A=P[answer];
+    $("end").innerHTML='<div class="done"><h2>'+(won?(guesses.length===1?"Hole in one!":"Holed it in "+guesses.length):"Missed the cut")+'</h2><p>'+(won?"":"It was ")+'<b>'+esc(A[0])+'</b> · '+esc(A[1])+', '+A[3]+' major'+(A[3]===1?"":"s")+'</p>'+(mode==="daily"?'<p class="cd">Next golfer in '+untilNext()+'</p>':'')+'<div class="btns">'+(mode==="daily"?'<button class="btn" id="share">Copy result</button><button class="btn alt" id="goUnl">Play Unlimited</button>':'<button class="btn" id="again">Next golfer</button>')+'</div></div>';
+    const s=$("share");if(s)s.onclick=share;
+    const u=$("goUnl");if(u)u.onclick=()=>setMode("unl");
+    const a=$("again");if(a)a.onclick=newUnl;
+  }else $("end").innerHTML='';
+  const st=store.stats;
+  $("stats").innerHTML=[["Played",st.played],["Win %",st.played?Math.round(st.wins/st.played*100):0],["Streak",st.streak],["Best",st.best]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
+}
+function finishDaily(won){
+  const st=store.stats;st.played++;
+  if(won){st.wins++;st.streak=st.last===today-1?st.streak+1:1;st.best=Math.max(st.best,st.streak);st.last=today}
+  else st.streak=0;
+}
+function guess(i){
+  if(over||guesses.includes(i))return;
+  guesses.push(i);
+  if(mode==="daily"){store.daily.g=guesses.slice();const won=i===answer;if(won||guesses.length>=MAX)finishDaily(won);save()}
+  $("q").value="";showList("");render();
+  if(!over)$("q").focus();
+}
+function share(){
+  const won=guesses.includes(answer);
+  const grid=guesses.map(g=>cmp(g,answer).map(c=>c==="hit"?"🟩":c==="near"?"🟨":"⬜").join('')).join('\n');
+  copy("⛳ Pin Seeker #"+dayNo+" "+(won?guesses.length:"X")+"/8\n"+grid+"\n"+SITE);
+}
+let hits=[],sel=0;
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+function showList(v){
+  v=norm(v.trim());
+  hits=v?P.map((p,i)=>i).filter(i=>!guesses.includes(i)&&norm(P[i][0]).split(/[ .]+/).concat(norm(P[i][0])).some(w=>w.startsWith(v))).slice(0,6):[];
+  sel=0;drawList();
+}
+function drawList(){
+  $("list").innerHTML=hits.map((i,k)=>'<li role="option" data-i="'+i+'" class="'+(k===sel?"on":"")+'" aria-selected="'+(k===sel)+'">'+esc(P[i][0])+'<small>'+esc(P[i][1])+'</small></li>').join('');
+  $("q").setAttribute("aria-expanded",hits.length?"true":"false");
+}
+$("q").addEventListener("input",e=>showList(e.target.value));
+$("q").addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"&&hits.length){sel=(sel+1)%hits.length;drawList();e.preventDefault()}
+  else if(e.key==="ArrowUp"&&hits.length){sel=(sel-1+hits.length)%hits.length;drawList();e.preventDefault()}
+  else if(e.key==="Enter"&&hits.length){guess(hits[sel]);e.preventDefault()}
+  else if(e.key==="Escape"){showList("")}
+});
+$("list").addEventListener("mousedown",e=>{const li=e.target.closest("li");if(li){e.preventDefault();guess(+li.dataset.i)}});
+function newUnl(){let n;do{n=Math.floor(Math.random()*P.length)}while(n===answer&&P.length>1);answer=n;guesses=[];render();$("q").focus()}
+function setMode(m){
+  mode=m;$("mDaily").setAttribute("aria-pressed",m==="daily");$("mUnl").setAttribute("aria-pressed",m!=="daily");
+  if(m==="daily"){answer=dailyIdx;guesses=store.daily.g.slice()}else newUnl();
+  showList("");render();
+}
+$("mDaily").onclick=()=>setMode("daily");
+$("mUnl").onclick=()=>setMode("unl");
+
+/* ---------- Green Jacket ---------- */
+const JR=5;
+const jDaily=shuffle(MASTERS.map((_,i)=>i),rng(7000+today)).slice(0,JR);
+let jPractice=false,jQ=null,jPicked=null;
+function jMake(mi,r){
+  const right=MASTERS[mi][1];
+  const wrong=shuffle(JNAMES.filter(n=>n!==right),r).slice(0,3);
+  return{mi,opts:shuffle([right,...wrong],r)};
+}
+function jNext(){
+  jPicked=null;
+  if(!jPractice&&store.jk.a.length<JR)jQ=jMake(jDaily[store.jk.a.length],rng(9000+today*10+store.jk.a.length));
+  else if(jPractice)jQ=jMake(Math.floor(Math.random()*MASTERS.length),Math.random);
+  else jQ=null;
+  jRender();
+}
+function jDots(){return '<div class="dots" aria-label="Today\'s rounds">'+Array.from({length:JR},(_,i)=>{const a=store.jk.a[i];return '<span class="'+(a===true?"y":a===false?"n":i===store.jk.a.length&&!jPractice?"c":"")+'"></span>'}).join('')+'</div>'}
+function jRender(){
+  const done=store.jk.a.length>=JR;
+  $("jLabel").textContent=jPractice?"Practice":"Daily #"+dayNo;
+  $("jProg").textContent=jPractice?"Endless":"Round "+Math.min(store.jk.a.length+(jPicked===null?1:0),JR)+"/"+JR;
+  if(!jQ&&done&&!jPractice){
+    const n=store.jk.a.filter(Boolean).length;
+    $("jBody").innerHTML='<div class="done"><h2>'+(n===5?"Perfect round":n>=3?n+" of 5. Solid.":n+" of 5. Back to the range.")+'</h2><p class="cd">New years in '+untilNext()+'</p>'+jDots()+'<div class="btns" style="margin-top:14px"><button class="btn" id="jShare">Copy result</button><button class="btn alt" id="jPrac">Keep practicing</button></div></div>';
+    $("jShare").onclick=()=>copy("🧥 Green Jacket #"+dayNo+" "+n+"/5\n"+store.jk.a.map(x=>x?"🟩":"🟥").join('')+"\n"+SITE+"/#green-jacket");
+    $("jPrac").onclick=()=>{jPractice=true;jNext()};
+  }else{
+    const right=MASTERS[jQ.mi][1];
+    $("jBody").innerHTML='<div class="year"><svg aria-hidden="true"><use href="#i-jacket"/></svg><b>'+MASTERS[jQ.mi][0]+'</b></div><p class="q2">Who won the Masters?</p><div class="choices">'+jQ.opts.map(o=>{
+      let c="";if(jPicked!==null){if(o===right)c="right";else if(o===jPicked)c="wrong"}
+      return '<button data-o="'+esc(o)+'" class="'+c+'"'+(jPicked!==null?" disabled":"")+'>'+esc(o)+'</button>'}).join('')+'</div>'+
+      (jPractice?'':jDots())+'<div class="next">'+(jPicked!==null?'<button class="btn" id="jGo">'+(!jPractice&&store.jk.a.length>=JR?"See result":"Next year")+'</button>':'')+'</div>';
+    $("jBody").querySelectorAll(".choices button").forEach(b=>b.onclick=()=>jPick(b.dataset.o));
+    const g=$("jGo");if(g){g.onclick=jNext;g.focus()}
+  }
+  const k=store.jk;
+  $("jStats").innerHTML=[["Days",k.played],["Correct",k.correct],["Accuracy",k.played?Math.round(k.correct/(k.played*JR)*100)+"%":"0%"],["Today",k.a.filter(Boolean).length+"/"+JR]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
+}
+function jPick(o){
+  if(jPicked!==null)return;
+  jPicked=o;const ok=o===MASTERS[jQ.mi][1];
+  if(!jPractice){store.jk.a.push(ok);if(ok)store.jk.correct++;if(store.jk.a.length===JR)store.jk.played++;save()}
+  jRender();
+}
+
+/* ---------- Higher or Lower ---------- */
+let hA=null,hB=null,hScore=0,hReveal=false,hOver=false;
+function hPickB(){let b;do{b=Math.floor(Math.random()*P.length)}while(b===hA||P[b][3]===P[hA][3]);return b}
+function hStart(){hA=Math.floor(Math.random()*P.length);hB=hPickB();hScore=0;hReveal=false;hOver=false;hRender()}
+function hCard(i,show,cls){const G=P[i];return '<div class="card '+cls+'"><p class="who">'+esc(G[0])+'</p><p class="meta">'+esc(G[1])+' · born '+G[2]+'</p>'+(show?'<div class="num">'+G[3]+'</div><div class="lab">major'+(G[3]===1?"":"s")+'</div>':'<div class="num">?</div><div class="hlb"><button id="hMore">More ↑</button><button id="hLess">Fewer ↓</button></div>')+'</div>'}
+function hRender(){
+  let h='<div class="vs">'+hCard(hA,true,"")+'<span class="vsl">vs</span>'+hCard(hB,hReveal,"b")+'</div>';
+  h+='<div class="score"><span>Run<b>'+hScore+'</b></span><span>Best<b>'+store.hl.best+'</b></span></div>';
+  if(hOver)h+='<div class="done" style="margin-top:12px"><h2>'+(hScore>=10?"Tour card earned":hScore>=5?"Made the weekend":"Bogey")+'</h2><p>Run of '+hScore+'. '+esc(P[hB][0])+' has '+P[hB][3]+'.</p><div class="btns"><button class="btn" id="hAgain">Play again</button><button class="btn alt" id="hShare">Copy score</button></div></div>';
+  $("hBody").innerHTML=h;
+  const m=$("hMore"),l=$("hLess");
+  if(m){m.onclick=()=>hAns(true);l.onclick=()=>hAns(false)}
+  const a=$("hAgain");if(a){a.onclick=hStart;a.focus()}
+  const s=$("hShare");if(s)s.onclick=()=>copy("📈 Higher or Lower (golf majors): "+hScore+" in a row. Beat it.\n"+SITE+"/#higher-lower");
+}
+function hAns(more){
+  if(hReveal)return;
+  hReveal=true;const ok=(P[hB][3]>P[hA][3])===more;
+  if(ok){hScore++;if(hScore>store.hl.best){store.hl.best=hScore;save()}hRender();setTimeout(()=>{hA=hB;hB=hPickB();hReveal=false;hRender()},900)}
+  else{hOver=true;hRender()}
+}
+
+/* ---------- Cross-promo + routing ---------- */
+function promos(){
+  document.querySelectorAll(".promo").forEach(el=>{
+    const cur=el.dataset.for;
+    el.innerHTML='<h3>Like '+esc(GAMES[cur].t)+'? Try these</h3><div class="pgrid">'+Object.keys(GAMES).filter(k=>k!==cur).map(k=>'<a class="pc" href="#'+k+'"><svg aria-hidden="true"><use href="#'+GAMES[k].icon+'"/></svg><div><b>'+esc(GAMES[k].t)+'</b><span>'+esc(GAMES[k].blurb)+'</span></div></a>').join('')+'</div>';
+  });
+}
+function route(){
+  let v=location.hash.slice(1);if(!GAMES[v])v="pin-seeker";
+  Object.keys(GAMES).forEach(k=>{$("v-"+k).hidden=k!==v});
+  document.querySelectorAll("nav a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  $("title").textContent=GAMES[v].t;$("tagline").textContent=GAMES[v].tag;$("hicon").setAttribute("href","#"+GAMES[v].icon);
+  document.title=GAMES[v].t;
+  if(v==="higher-lower"&&hA===null)hStart();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+setInterval(()=>{if(nyDay()!==today)location.reload();document.querySelectorAll(".cd").forEach(e=>e.textContent=e.textContent.replace(/in .*$/,"in "+untilNext()))},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&nyDay()!==today)location.reload()});
+promos();render();jNext();route();
+}
+</script>
+</body>
+</html>
