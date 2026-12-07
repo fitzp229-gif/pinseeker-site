@@ -6,7 +6,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-8VPR2PQ485"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-8VPR2PQ485');</script>
 <title>Pin Seeker</title>
-<meta name="description" content="Free daily golf games: guess the mystery tour pro, name the winners of golf's majors, and go head to head on golf trivia.">
+<meta name="description" content="Free daily golf games: guess the mystery tour pro, name the winners of golf's majors, and play golf trivia match play.">
 <meta property="og:title" content="Pin Seeker: daily golf games">
 <meta property="og:description" content="Guess the mystery tour pro in 9 tries. New puzzle every day.">
 <meta property="og:url" content="https://pinseeker.net/">
@@ -139,8 +139,8 @@ button:focus-visible,a:focus-visible,#list li:focus-visible{outline:3px solid va
 <div><h1 id="title">Pin Seeker</h1><p class="sub" id="tagline">Guess the mystery tour pro in 9 tries.</p></div></div>
 <nav aria-label="Games">
 <a href="#pin-seeker" data-v="pin-seeker">Pin Seeker</a>
-<a href="#major-champs" data-v="major-champs">Major Champs</a>
-<a href="#head-to-head" data-v="head-to-head">Head to Head</a>
+<a href="#trophy-case" data-v="trophy-case">Trophy Case</a>
+<a href="#match-play" data-v="match-play">Match Play</a>
 </nav>
 </header>
 <main>
@@ -171,7 +171,7 @@ button:focus-visible,a:focus-visible,#list li:focus-visible{outline:3px solid va
 <div class="promo" data-for="pin-seeker"></div>
 </section>
 
-<section id="v-major-champs" hidden>
+<section id="v-trophy-case" hidden>
 <div class="box">
 <div class="info"><span id="jLabel"></span><span id="jProg"></span></div>
 <div id="jBody"></div>
@@ -180,10 +180,10 @@ button:focus-visible,a:focus-visible,#list li:focus-visible{outline:3px solid va
 <details class="how"><summary>How to play</summary>
 <p>Five majors a day from the Masters, PGA Championship, U.S. Open and Open Championship, 1990 to 2026. Pick who won. The wrong answers are all major winners from around the same years, so you can't rule them out by era. Finish the daily five, then keep practicing.</p>
 </details>
-<div class="promo" data-for="major-champs"></div>
+<div class="promo" data-for="trophy-case"></div>
 </section>
 
-<section id="v-head-to-head" hidden>
+<section id="v-match-play" hidden>
 <div class="box">
 <div class="info"><span>Endless</span><span id="hCat"></span></div>
 <div id="hBody"></div>
@@ -191,7 +191,7 @@ button:focus-visible,a:focus-visible,#list li:focus-visible{outline:3px solid va
 <details class="how"><summary>How to play</summary>
 <p>Each round asks a different question about two golfers or two major wins: who has more majors, who is older, or which win came first. Nothing is shown until you pick. One wrong answer ends the run. Majors count men's majors through the 2026 season.</p>
 </details>
-<div class="promo" data-for="head-to-head"></div>
+<div class="promo" data-for="match-play"></div>
 </section>
 
 <footer style="text-align:center;font-size:14px;color:var(--mute);padding:8px 0 0;line-height:2"><a href="/about.html" style="color:var(--mute)">About</a> · <a href="/answers.html" style="color:var(--mute)">Past answers</a> · <a href="/major-winners.html" style="color:var(--mute)">Major winners list</a> · <a href="/privacy.html" style="color:var(--mute)">Privacy</a><br>Not affiliated with any golf tour or tournament.</footer>
@@ -272,8 +272,8 @@ const FAMOUS=new Set(["Scottie Scheffler","Rory McIlroy","Jon Rahm","Bryson DeCh
 
 const GAMES={
  "pin-seeker":{t:"Pin Seeker",tag:"Guess the mystery tour pro in 9 tries.",icon:"i-pin",blurb:"Guess the mystery pro in 9 tries"},
- "major-champs":{t:"Major Champs",tag:"Name the winner of every major since 1990.",icon:"i-trophy",blurb:"Who won it? All four majors since 1990"},
- "head-to-head":{t:"Head to Head",tag:"Two golfers, one question. Pick right to keep the run alive.",icon:"i-hl",blurb:"More majors? Older? Won first? Build a streak"}
+ "trophy-case":{t:"Trophy Case",tag:"Name the winner of every major since 1990.",icon:"i-trophy",blurb:"Who won it? All four majors since 1990"},
+ "match-play":{t:"Match Play",tag:"Two golfers, one question. Pick right to keep the run alive.",icon:"i-hl",blurb:"More majors? Older? Won first? Build a streak"}
 };
 const REG={"USA":"Americas","Chile":"Americas","Canada":"Americas","Mexico":"Americas","Colombia":"Americas","Venezuela":"Americas","Argentina":"Americas","Japan":"Asia","South Korea":"Asia","India":"Asia","Australia":"Oceania","New Zealand":"Oceania","South Africa":"Africa","Fiji":"Oceania","China":"Asia"};
 const reg=c=>REG[c]||"Europe";
@@ -381,7 +381,7 @@ function setMode(m){
 $("mDaily").onclick=()=>setMode("daily");
 $("mUnl").onclick=()=>setMode("unl");
 
-/* ---------- Major Champs ---------- */
+/* ---------- Trophy Case ---------- */
 const JR=5;
 const jDaily=shuffle(MR.map((_,i)=>i),rng(7000+today)).slice(0,JR);
 let jPractice=false,jQ=null,jPicked=null;
@@ -406,7 +406,7 @@ function jRender(){
   if(!jQ&&done&&!jPractice){
     const n=store.jk.a.filter(Boolean).length;
     $("jBody").innerHTML='<div class="done"><h2>'+(n===5?"Perfect round":n>=3?n+" of 5. Solid.":n+" of 5. Back to the range.")+'</h2><p class="cd">New questions in '+untilNext()+'</p>'+jDots()+'<div class="btns" style="margin-top:14px"><button class="btn" id="jShare">Copy result</button><button class="btn alt" id="jPrac">Keep practicing</button></div></div>';
-    $("jShare").onclick=()=>track("share",{game:"major_champs"})||copy("🏆 Major Champs #"+dayNo+" "+n+"/5\n"+store.jk.a.map(x=>x?"🟩":"🟥").join('')+"\n"+SITE+"/#major-champs");
+    $("jShare").onclick=()=>track("share",{game:"trophy_case"})||copy("🏆 Trophy Case #"+dayNo+" "+n+"/5\n"+store.jk.a.map(x=>x?"🟩":"🟥").join('')+"\n"+SITE+"/#trophy-case");
     $("jPrac").onclick=()=>{jPractice=true;jNext()};
   }else{
     const q=MR[jQ.qi];
@@ -423,11 +423,11 @@ function jRender(){
 function jPick(o){
   if(jPicked!==null)return;
   jPicked=o;const ok=o===MR[jQ.qi].w;
-  if(!jPractice){store.jk.a.push(ok);if(ok)store.jk.correct++;if(store.jk.a.length===JR){store.jk.played++;track("major_champs_daily",{score:store.jk.a.filter(Boolean).length})}save()}
+  if(!jPractice){store.jk.a.push(ok);if(ok)store.jk.correct++;if(store.jk.a.length===JR){store.jk.played++;track("trophy_case_daily",{score:store.jk.a.filter(Boolean).length})}save()}
   jRender();
 }
 
-/* ---------- Head to Head ---------- */
+/* ---------- Match Play ---------- */
 /* Each round picks a question type; both answers stay hidden until the player taps one card. */
 const HCATS=[
  {q:"Who has more major wins?",make(){let a,b;do{a=rnd(P.length);b=rnd(P.length)}while(a===b||P[a][3]===P[b][3]||(P[a][3]+P[b][3]===0));return{items:[P[a],P[b]].map(p=>({name:p[0],sub:p[1]+" · "+p[4],val:p[3],show:p[3]+" major"+(p[3]===1?"":"s")})),win:P[a][3]>P[b][3]?0:1}}},
@@ -450,13 +450,13 @@ function hRender(){
   $("hBody").innerHTML=h;
   $("hBody").querySelectorAll(".card.pick:not([disabled])").forEach(b=>b.onclick=()=>hAns(+b.dataset.i));
   const a=$("hAgain");if(a){a.onclick=hStart;a.focus()}
-  const s=$("hShare");if(s)s.onclick=()=>track("share",{game:"head_to_head"})||copy("⛳ Head to Head: "+hScore+" in a row. Beat it.\n"+SITE+"/#head-to-head");
+  const s=$("hShare");if(s)s.onclick=()=>track("share",{game:"match_play"})||copy("⛳ Match Play: "+hScore+" in a row. Beat it.\n"+SITE+"/#match-play");
 }
 function hAns(i){
   if(hPick!==null)return;
   hPick=i;
   if(i===hR.win){hScore++;if(hScore>store.hl.best){store.hl.best=hScore;save()}hRender();setTimeout(hNew,1100)}
-  else{hOver=true;track("head_to_head_over",{run:hScore});hRender()}
+  else{hOver=true;track("match_play_over",{run:hScore});hRender()}
 }
 
 /* ---------- Cross-promo + routing ---------- */
@@ -467,12 +467,12 @@ function promos(){
   });
 }
 function route(){
-  let v=location.hash.slice(1);v={"green-jacket":"major-champs","higher-lower":"head-to-head"}[v]||v;if(!GAMES[v])v="pin-seeker";
+  let v=location.hash.slice(1);v={"green-jacket":"trophy-case","major-champs":"trophy-case","higher-lower":"match-play","head-to-head":"match-play"}[v]||v;if(!GAMES[v])v="pin-seeker";
   Object.keys(GAMES).forEach(k=>{$("v-"+k).hidden=k!==v});
   document.querySelectorAll("nav a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   $("title").textContent=GAMES[v].t;$("tagline").textContent=GAMES[v].tag;$("hicon").setAttribute("href","#"+GAMES[v].icon);
   document.title=GAMES[v].t;track("open_game",{game:v});
-  if(v==="head-to-head"&&!hStarted)hStart();
+  if(v==="match-play"&&!hStarted)hStart();
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
