@@ -194,9 +194,10 @@ button:focus-visible,a:focus-visible,#list li:focus-visible{outline:3px solid va
 <div class="promo" data-for="head-to-head"></div>
 </section>
 
-<footer style="text-align:center;font-size:14px;color:var(--mute);padding:8px 0 0"><a href="privacy.html" style="color:var(--mute)">Privacy policy</a> · Not affiliated with any golf tour or tournament.</footer>
+<footer style="text-align:center;font-size:14px;color:var(--mute);padding:8px 0 0;line-height:2"><a href="/about.html" style="color:var(--mute)">About</a> · <a href="/answers.html" style="color:var(--mute)">Past answers</a> · <a href="/major-winners.html" style="color:var(--mute)">Major winners list</a> · <a href="/privacy.html" style="color:var(--mute)">Privacy</a><br>Not affiliated with any golf tour or tournament.</footer>
 </main>
 <div class="toast" id="toast" role="status"></div>
+<script src="/daily.js"></script>
 <script>
 {
 const P=[
@@ -288,7 +289,9 @@ function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const 
 const today=nyDay();
 const dayNo=Math.max(today,0)+1;
 const order=shuffle(P.map((_,i)=>i).filter(i=>FAMOUS.has(P[i][0])),rng(2026));
-const dailyIdx=order[((today%order.length)+order.length)%order.length];
+const fixedName=(typeof DAILY!=="undefined"&&today>=DAILY_START)?DAILY[today-DAILY_START]:null;
+const fixedIdx=fixedName?P.findIndex(p=>p[0]===fixedName):-1;
+const dailyIdx=fixedIdx>=0?fixedIdx:order[((today%order.length)+order.length)%order.length];
 
 let store={stats:{played:0,wins:0,streak:0,best:0,last:null},daily:{day:null,g:[]}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stats)store=s}catch(e){}

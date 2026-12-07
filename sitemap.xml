@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://pinseeker.net/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://pinseeker.net/answers.html</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://pinseeker.net/major-winners.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://pinseeker.net/about.html</loc><changefreq>monthly</changefreq></url>
   <url><loc>https://pinseeker.net/privacy.html</loc><changefreq>yearly</changefreq></url>
 </urlset>
