@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pin Seeker</title>
-<meta name="description" content="Free daily golf games: guess the mystery tour pro, name the Masters champion, and play Higher or Lower with major wins.">
+<meta name="description" content="Free daily golf games: guess the mystery tour pro, name the winners of golf's majors, and go head to head on golf trivia.">
 <meta property="og:title" content="Pin Seeker: daily golf games">
-<meta property="og:description" content="Guess the mystery tour pro in 8 tries. New puzzle every day.">
+<meta property="og:description" content="Guess the mystery tour pro in 9 tries. New puzzle every day.">
 <meta property="og:url" content="https://pinseeker.net/">
 <meta property="og:image" content="https://pinseeker.net/og.png">
 <meta property="og:type" content="website">
@@ -103,6 +103,12 @@ button:focus-visible,a:focus-visible,#list li:focus-visible{outline:3px solid va
 .hlb button{min-height:44px;border:0;border-radius:10px;font:600 16px Barlow,sans-serif;cursor:pointer;background:#fff;color:var(--green)}
 .score{display:flex;justify-content:center;gap:24px;margin-top:14px;font-size:15px;color:var(--mute)}
 .score b{font:800 26px "Barlow Condensed",sans-serif;color:var(--ink);margin-left:4px}
+.hq{text-align:center;font:800 24px/1.15 "Barlow Condensed",sans-serif;margin:4px 0 14px}
+.card.pick{border:3px solid transparent;cursor:pointer;font:inherit;width:100%}
+.card.pick:hover:not([disabled]){border-color:#f2c230}
+.card.pick[disabled]{cursor:default}
+.card.win{border-color:var(--hit);box-shadow:0 0 0 3px var(--hit)}
+.card.lose{border-color:var(--bad);opacity:.85}
 /* Cross-promo */
 .promo{margin-top:24px}
 .promo h3{font:800 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
@@ -121,16 +127,17 @@ button:focus-visible,a:focus-visible,#list li:focus-visible{outline:3px solid va
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-pin" viewBox="0 0 52 52"><ellipse cx="26" cy="46" rx="18" ry="4" fill="#0c3f26"/><ellipse cx="26" cy="45" rx="5" ry="1.6" fill="#05230f"/><rect x="24.5" y="6" width="2.5" height="39" rx="1" fill="#fff"/><path d="M27 7 L45 13 L27 20 Z" fill="#f2c230"/><circle cx="18" cy="43" r="3.2" fill="#fff"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 52 52"><path d="M15 8h22v10c0 7-5 12-11 12s-11-5-11-12z" fill="#f2c230"/><path d="M15 11H8c0 7 4 10 8 10M37 11h7c0 7-4 10-8 10" fill="none" stroke="#f2c230" stroke-width="3"/><rect x="23" y="29" width="6" height="8" fill="#d9a91f"/><rect x="15" y="37" width="22" height="7" rx="2" fill="#1f7a46"/></symbol>
 <symbol id="i-jacket" viewBox="0 0 52 52"><path d="M16 8 L26 14 L36 8 L46 16 L42 26 L38 24 L38 46 L14 46 L14 24 L10 26 L6 16 Z" fill="#1f7a46"/><path d="M26 14 L20 30 L26 46 L32 30 Z" fill="#165c35"/><path d="M22 10 L26 14 L30 10" fill="none" stroke="#fff" stroke-width="2"/><circle cx="33" cy="22" r="3" fill="#f2c230"/></symbol>
 <symbol id="i-hl" viewBox="0 0 52 52"><rect x="4" y="10" width="20" height="32" rx="4" fill="#145c38"/><rect x="28" y="10" width="20" height="32" rx="4" fill="#2f9e57"/><path d="M14 30 L14 20 M10 24 L14 20 L18 24" stroke="#f2c230" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 22 L38 32 M34 28 L38 32 L42 28" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
 </svg>
 <header>
 <div class="hwrap"><svg aria-hidden="true"><use href="#i-pin" id="hicon"/></svg>
-<div><h1 id="title">Pin Seeker</h1><p class="sub" id="tagline">Guess the mystery tour pro in 8 tries.</p></div></div>
+<div><h1 id="title">Pin Seeker</h1><p class="sub" id="tagline">Guess the mystery tour pro in 9 tries.</p></div></div>
 <nav aria-label="Games">
 <a href="#pin-seeker" data-v="pin-seeker">Pin Seeker</a>
-<a href="#green-jacket" data-v="green-jacket">Green Jacket</a>
-<a href="#higher-lower" data-v="higher-lower">Higher or Lower</a>
+<a href="#major-champs" data-v="major-champs">Major Champs</a>
+<a href="#head-to-head" data-v="head-to-head">Head to Head</a>
 </nav>
 </header>
 <main>
@@ -141,7 +148,7 @@ button:focus-visible,a:focus-visible,#list li:focus-visible{outline:3px solid va
 <button id="mUnl" aria-pressed="false">Unlimited</button>
 </div>
 <div class="box">
-<div class="info"><span id="label"></span><span>Guess <b id="count">0</b>/8</span></div>
+<div class="info"><span id="label"></span><span>Guess <b id="count">0</b>/9</span></div>
 <div class="search" id="searchWrap">
 <input id="q" type="text" autocomplete="off" placeholder="Type a golfer's name…" aria-label="Guess a golfer" role="combobox" aria-controls="list" aria-expanded="false">
 <ul id="list" role="listbox"></ul>
@@ -161,27 +168,27 @@ button:focus-visible,a:focus-visible,#list li:focus-visible{outline:3px solid va
 <div class="promo" data-for="pin-seeker"></div>
 </section>
 
-<section id="v-green-jacket" hidden>
+<section id="v-major-champs" hidden>
 <div class="box">
 <div class="info"><span id="jLabel"></span><span id="jProg"></span></div>
 <div id="jBody"></div>
 </div>
 <div class="stats" id="jStats"></div>
 <details class="how"><summary>How to play</summary>
-<p>Five Masters years a day, 1990 to 2026. Pick who won the green jacket that year. Finish the daily five, then keep practicing as long as you like.</p>
+<p>Five majors a day from the Masters, PGA Championship, U.S. Open and Open Championship, 1990 to 2026. Pick who won. The wrong answers are all major winners from around the same years, so you can't rule them out by era. Finish the daily five, then keep practicing.</p>
 </details>
-<div class="promo" data-for="green-jacket"></div>
+<div class="promo" data-for="major-champs"></div>
 </section>
 
-<section id="v-higher-lower" hidden>
+<section id="v-head-to-head" hidden>
 <div class="box">
-<div class="info"><span>Endless</span><span>Who has more majors?</span></div>
+<div class="info"><span>Endless</span><span id="hCat"></span></div>
 <div id="hBody"></div>
 </div>
 <details class="how"><summary>How to play</summary>
-<p>The left golfer's major count is showing. Does the right golfer have more or fewer? Get it right and they slide over; keep the run going as long as you can. Counts are men's majors as of November 2026.</p>
+<p>Each round asks a different question about two golfers or two major wins: who has more majors, who is older, or which win came first. Nothing is shown until you pick. One wrong answer ends the run. Majors count men's majors through the 2026 season.</p>
 </details>
-<div class="promo" data-for="higher-lower"></div>
+<div class="promo" data-for="head-to-head"></div>
 </section>
 
 <footer style="text-align:center;font-size:14px;color:var(--mute);padding:8px 0 0"><a href="privacy.html" style="color:var(--mute)">Privacy policy</a> · Not affiliated with any golf tour or tournament.</footer>
@@ -226,7 +233,7 @@ const P=[
 ["David Puig","Spain",2001,0,"LIV","R"],["Caleb Surratt","USA",2003,0,"LIV","R"],
 ["Tom McKibbin","N. Ireland",2002,0,"LIV","R"],["Anthony Kim","USA",1985,0,"LIV","R"],
 ["Brendan Steele","USA",1983,0,"LIV","R"],
-["Zach Johnson","USA",1976,2,"PGA Tour","R"],["Webb Simpson","USA",1985,1,"PGA Tour","R"],
+["Zach Johnson","USA",1976,2,"Champions","R"],["Webb Simpson","USA",1985,1,"PGA Tour","R"],
 ["Lucas Glover","USA",1979,1,"PGA Tour","R"],["Will Zalatoris","USA",1996,0,"PGA Tour","R"],
 ["Harris English","USA",1989,0,"PGA Tour","R"],["Billy Horschel","USA",1986,0,"PGA Tour","R"],
 ["Si Woo Kim","South Korea",1995,0,"PGA Tour","R"],["Corey Conners","Canada",1992,0,"PGA Tour","R"],
@@ -238,18 +245,35 @@ const P=[
 ["Daniel Berger","USA",1993,0,"PGA Tour","R"],["Keith Mitchell","USA",1992,0,"PGA Tour","R"],
 ["Nicolai Højgaard","Denmark",2001,0,"PGA Tour","R"],["Stephan Jaeger","Germany",1989,0,"PGA Tour","R"],
 ["Harry Hall","England",1997,0,"PGA Tour","R"],["Jhonattan Vegas","Venezuela",1984,0,"PGA Tour","R"],
-["Emiliano Grillo","Argentina",1992,0,"PGA Tour","R"]
+["Emiliano Grillo","Argentina",1992,0,"PGA Tour","R"],
+["Ernie Els","South Africa",1969,4,"Champions","R"],["Vijay Singh","Fiji",1963,3,"Champions","R"],
+["Padraig Harrington","Ireland",1971,3,"Champions","R"],["Retief Goosen","South Africa",1969,2,"Champions","R"],
+["Jim Furyk","USA",1970,1,"Champions","R"],["Stewart Cink","USA",1973,1,"Champions","R"],
+["Steve Stricker","USA",1967,0,"Champions","R"],
+["Jacob Bridgeman","USA",1999,0,"PGA Tour","R"],["Jake Knapp","USA",1994,0,"PGA Tour","R"],
+["Andrew Novak","USA",1994,0,"PGA Tour","R"],["Michael Kim","USA",1993,0,"PGA Tour","R"],
+["Chris Kirk","USA",1985,0,"PGA Tour","R"],["Matthieu Pavon","France",1992,0,"PGA Tour","R"],
+["Christiaan Bezuidenhout","South Africa",1994,0,"PGA Tour","R"],["Patrick Rodgers","USA",1992,0,"PGA Tour","R"],
+["Alex Noren","Sweden",1982,0,"PGA Tour","R"],["Haotong Li","China",1995,0,"PGA Tour","R"],
+["Thorbjørn Olesen","Denmark",1989,0,"PGA Tour","R"],["Aldrich Potgieter","South Africa",2004,0,"PGA Tour","R"]
 ];
-const MASTERS=[[1990,"Nick Faldo"],[1991,"Ian Woosnam"],[1992,"Fred Couples"],[1993,"Bernhard Langer"],[1994,"José María Olazábal"],[1995,"Ben Crenshaw"],[1996,"Nick Faldo"],[1997,"Tiger Woods"],[1998,"Mark O'Meara"],[1999,"José María Olazábal"],[2000,"Vijay Singh"],[2001,"Tiger Woods"],[2002,"Tiger Woods"],[2003,"Mike Weir"],[2004,"Phil Mickelson"],[2005,"Tiger Woods"],[2006,"Phil Mickelson"],[2007,"Zach Johnson"],[2008,"Trevor Immelman"],[2009,"Ángel Cabrera"],[2010,"Phil Mickelson"],[2011,"Charl Schwartzel"],[2012,"Bubba Watson"],[2013,"Adam Scott"],[2014,"Bubba Watson"],[2015,"Jordan Spieth"],[2016,"Danny Willett"],[2017,"Sergio Garcia"],[2018,"Patrick Reed"],[2019,"Tiger Woods"],[2020,"Dustin Johnson"],[2021,"Hideki Matsuyama"],[2022,"Scottie Scheffler"],[2023,"Jon Rahm"],[2024,"Scottie Scheffler"],[2025,"Rory McIlroy"],[2026,"Rory McIlroy"]];
-const JNAMES=[...new Set(MASTERS.map(m=>m[1]))];
+const MJ={
+"Masters":["Nick Faldo","Ian Woosnam","Fred Couples","Bernhard Langer","José María Olazábal","Ben Crenshaw","Nick Faldo","Tiger Woods","Mark O'Meara","José María Olazábal","Vijay Singh","Tiger Woods","Tiger Woods","Mike Weir","Phil Mickelson","Tiger Woods","Phil Mickelson","Zach Johnson","Trevor Immelman","Ángel Cabrera","Phil Mickelson","Charl Schwartzel","Bubba Watson","Adam Scott","Bubba Watson","Jordan Spieth","Danny Willett","Sergio Garcia","Patrick Reed","Tiger Woods","Dustin Johnson","Hideki Matsuyama","Scottie Scheffler","Jon Rahm","Scottie Scheffler","Rory McIlroy","Rory McIlroy"],
+"PGA Championship":["Wayne Grady","John Daly","Nick Price","Paul Azinger","Nick Price","Steve Elkington","Mark Brooks","Davis Love III","Vijay Singh","Tiger Woods","Tiger Woods","David Toms","Rich Beem","Shaun Micheel","Vijay Singh","Phil Mickelson","Tiger Woods","Tiger Woods","Padraig Harrington","Y.E. Yang","Martin Kaymer","Keegan Bradley","Rory McIlroy","Jason Dufner","Rory McIlroy","Jason Day","Jimmy Walker","Justin Thomas","Brooks Koepka","Brooks Koepka","Collin Morikawa","Phil Mickelson","Justin Thomas","Brooks Koepka","Xander Schauffele","Scottie Scheffler","Aaron Rai"],
+"U.S. Open":["Hale Irwin","Payne Stewart","Tom Kite","Lee Janzen","Ernie Els","Corey Pavin","Steve Jones","Ernie Els","Lee Janzen","Payne Stewart","Tiger Woods","Retief Goosen","Tiger Woods","Jim Furyk","Retief Goosen","Michael Campbell","Geoff Ogilvy","Ángel Cabrera","Tiger Woods","Lucas Glover","Graeme McDowell","Rory McIlroy","Webb Simpson","Justin Rose","Martin Kaymer","Jordan Spieth","Dustin Johnson","Brooks Koepka","Brooks Koepka","Gary Woodland","Bryson DeChambeau","Jon Rahm","Matt Fitzpatrick","Wyndham Clark","Bryson DeChambeau","J.J. Spaun","Wyndham Clark"],
+"Open Championship":["Nick Faldo","Ian Baker-Finch","Nick Faldo","Greg Norman","Nick Price","John Daly","Tom Lehman","Justin Leonard","Mark O'Meara","Paul Lawrie","Tiger Woods","David Duval","Ernie Els","Ben Curtis","Todd Hamilton","Tiger Woods","Tiger Woods","Padraig Harrington","Padraig Harrington","Stewart Cink","Louis Oosthuizen","Darren Clarke","Ernie Els","Phil Mickelson","Rory McIlroy","Zach Johnson","Henrik Stenson","Jordan Spieth","Francesco Molinari","Shane Lowry",null,"Collin Morikawa","Cameron Smith","Brian Harman","Xander Schauffele","Scottie Scheffler","Ryan Fox"]};
+const MR=[];Object.keys(MJ).forEach(m=>MJ[m].forEach((w,i)=>{if(w)MR.push({y:1990+i,m,w})}));
+/* Pin Seeker daily answers come only from these well-known names (everyone stays guessable) */
+const FAMOUS=new Set(["Scottie Scheffler","Rory McIlroy","Jon Rahm","Bryson DeChambeau","Xander Schauffele","Collin Morikawa","Justin Thomas","Brooks Koepka","Jordan Spieth","Dustin Johnson","Hideki Matsuyama","Matt Fitzpatrick","Brian Harman","Patrick Cantlay","Tommy Fleetwood","Viktor Hovland","Ludvig Åberg","Shane Lowry","Jason Day","Justin Rose","Adam Scott","Phil Mickelson","Tiger Woods","Cameron Smith","Tony Finau","Sam Burns","Max Homa","Tom Kim","Sungjae Im","Tyrrell Hatton","Cameron Young","Keegan Bradley","Sergio Garcia","Wyndham Clark","Ryan Fox","Aaron Rai","J.J. Spaun","Bubba Watson","Joaquin Niemann","Rickie Fowler","Russell Henley","Robert MacIntyre","Martin Kaymer","Louis Oosthuizen","Lee Westwood","Ian Poulter","Will Zalatoris","Si Woo Kim","Min Woo Lee","Zach Johnson","Ernie Els","Vijay Singh","Jim Furyk","Padraig Harrington","Webb Simpson","Gary Woodland","Akshay Bhatia","Chris Gotterup","Corey Conners","Talor Gooch"]);
+
 const GAMES={
- "pin-seeker":{t:"Pin Seeker",tag:"Guess the mystery tour pro in 8 tries.",icon:"i-pin",blurb:"Guess the mystery pro in 8 tries"},
- "green-jacket":{t:"Green Jacket",tag:"Name the Masters champion from the year.",icon:"i-jacket",blurb:"Name the Masters champ from the year"},
- "higher-lower":{t:"Higher or Lower",tag:"More majors or fewer? Keep the run alive.",icon:"i-hl",blurb:"More majors or fewer? Build a streak"}
+ "pin-seeker":{t:"Pin Seeker",tag:"Guess the mystery tour pro in 9 tries.",icon:"i-pin",blurb:"Guess the mystery pro in 9 tries"},
+ "major-champs":{t:"Major Champs",tag:"Name the winner of every major since 1990.",icon:"i-trophy",blurb:"Who won it? All four majors since 1990"},
+ "head-to-head":{t:"Head to Head",tag:"Two golfers, one question. Pick right to keep the run alive.",icon:"i-hl",blurb:"More majors? Older? Won first? Build a streak"}
 };
-const REG={"USA":"Americas","Chile":"Americas","Canada":"Americas","Mexico":"Americas","Colombia":"Americas","Venezuela":"Americas","Argentina":"Americas","Japan":"Asia","South Korea":"Asia","India":"Asia","Australia":"Oceania","New Zealand":"Oceania","South Africa":"Africa"};
+const REG={"USA":"Americas","Chile":"Americas","Canada":"Americas","Mexico":"Americas","Colombia":"Americas","Venezuela":"Americas","Argentina":"Americas","Japan":"Asia","South Korea":"Asia","India":"Asia","Australia":"Oceania","New Zealand":"Oceania","South Africa":"Africa","Fiji":"Oceania","China":"Asia"};
 const reg=c=>REG[c]||"Europe";
-const SITE="https://pinseeker.net",MAX=8,KEY="pinseeker-v1";
+const SITE="https://pinseeker.net",MAX=9,KEY="pinseeker-v1";
 /* Daily puzzles roll over at 12:00am Eastern for everyone, wherever they are */
 function nyParts(){const o={};new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>{if(x.type!=="literal")o[x.type]=+x.value});return o}
 function nyDay(){const o=nyParts();return Math.round((Date.UTC(o.year,o.month-1,o.day)-Date.UTC(2026,10,30))/864e5)}
@@ -260,8 +284,8 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const today=nyDay();
 const dayNo=Math.max(today,0)+1;
-const order=shuffle(P.map((_,i)=>i),rng(2026));
-const dailyIdx=order[((today%P.length)+P.length)%P.length];
+const order=shuffle(P.map((_,i)=>i).filter(i=>FAMOUS.has(P[i][0])),rng(2026));
+const dailyIdx=order[((today%order.length)+order.length)%order.length];
 
 let store={stats:{played:0,wins:0,streak:0,best:0,last:null},daily:{day:null,g:[]}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stats)store=s}catch(e){}
@@ -320,7 +344,7 @@ function guess(i){
 function share(){
   const won=guesses.includes(answer);
   const grid=guesses.map(g=>cmp(g,answer).map(c=>c==="hit"?"🟩":c==="near"?"🟨":"⬜").join('')).join('\n');
-  copy("⛳ Pin Seeker #"+dayNo+" "+(won?guesses.length:"X")+"/8\n"+grid+"\n"+SITE);
+  copy("⛳ Pin Seeker #"+dayNo+" "+(won?guesses.length:"X")+"/9\n"+grid+"\n"+SITE);
 }
 let hits=[],sel=0;
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
@@ -350,19 +374,20 @@ function setMode(m){
 $("mDaily").onclick=()=>setMode("daily");
 $("mUnl").onclick=()=>setMode("unl");
 
-/* ---------- Green Jacket ---------- */
+/* ---------- Major Champs ---------- */
 const JR=5;
-const jDaily=shuffle(MASTERS.map((_,i)=>i),rng(7000+today)).slice(0,JR);
+const jDaily=shuffle(MR.map((_,i)=>i),rng(7000+today)).slice(0,JR);
 let jPractice=false,jQ=null,jPicked=null;
-function jMake(mi,r){
-  const right=MASTERS[mi][1];
-  const wrong=shuffle(JNAMES.filter(n=>n!==right),r).slice(0,3);
-  return{mi,opts:shuffle([right,...wrong],r)};
+function jMake(qi,r){
+  const q=MR[qi];let k=2,pool=[];
+  /* wrong answers: other major winners from within a few years of this one */
+  while(pool.length<3&&k<15){pool=[...new Set(MR.filter(x=>Math.abs(x.y-q.y)<=k&&x.w!==q.w).map(x=>x.w))];k++}
+  return{qi,opts:shuffle([q.w,...shuffle(pool,r).slice(0,3)],r)};
 }
 function jNext(){
   jPicked=null;
   if(!jPractice&&store.jk.a.length<JR)jQ=jMake(jDaily[store.jk.a.length],rng(9000+today*10+store.jk.a.length));
-  else if(jPractice)jQ=jMake(Math.floor(Math.random()*MASTERS.length),Math.random);
+  else if(jPractice)jQ=jMake(Math.floor(Math.random()*MR.length),Math.random);
   else jQ=null;
   jRender();
 }
@@ -373,15 +398,15 @@ function jRender(){
   $("jProg").textContent=jPractice?"Endless":"Round "+Math.min(store.jk.a.length+(jPicked===null?1:0),JR)+"/"+JR;
   if(!jQ&&done&&!jPractice){
     const n=store.jk.a.filter(Boolean).length;
-    $("jBody").innerHTML='<div class="done"><h2>'+(n===5?"Perfect round":n>=3?n+" of 5. Solid.":n+" of 5. Back to the range.")+'</h2><p class="cd">New years in '+untilNext()+'</p>'+jDots()+'<div class="btns" style="margin-top:14px"><button class="btn" id="jShare">Copy result</button><button class="btn alt" id="jPrac">Keep practicing</button></div></div>';
-    $("jShare").onclick=()=>copy("🧥 Green Jacket #"+dayNo+" "+n+"/5\n"+store.jk.a.map(x=>x?"🟩":"🟥").join('')+"\n"+SITE+"/#green-jacket");
+    $("jBody").innerHTML='<div class="done"><h2>'+(n===5?"Perfect round":n>=3?n+" of 5. Solid.":n+" of 5. Back to the range.")+'</h2><p class="cd">New questions in '+untilNext()+'</p>'+jDots()+'<div class="btns" style="margin-top:14px"><button class="btn" id="jShare">Copy result</button><button class="btn alt" id="jPrac">Keep practicing</button></div></div>';
+    $("jShare").onclick=()=>copy("🏆 Major Champs #"+dayNo+" "+n+"/5\n"+store.jk.a.map(x=>x?"🟩":"🟥").join('')+"\n"+SITE+"/#major-champs");
     $("jPrac").onclick=()=>{jPractice=true;jNext()};
   }else{
-    const right=MASTERS[jQ.mi][1];
-    $("jBody").innerHTML='<div class="year"><svg aria-hidden="true"><use href="#i-jacket"/></svg><b>'+MASTERS[jQ.mi][0]+'</b></div><p class="q2">Who won the Masters?</p><div class="choices">'+jQ.opts.map(o=>{
-      let c="";if(jPicked!==null){if(o===right)c="right";else if(o===jPicked)c="wrong"}
+    const q=MR[jQ.qi];
+    $("jBody").innerHTML='<div class="year"><svg aria-hidden="true"><use href="#i-trophy"/></svg><b>'+q.y+'</b></div><p class="q2">Who won the <strong>'+esc(q.m)+'</strong>?</p><div class="choices">'+jQ.opts.map(o=>{
+      let c="";if(jPicked!==null){if(o===q.w)c="right";else if(o===jPicked)c="wrong"}
       return '<button data-o="'+esc(o)+'" class="'+c+'"'+(jPicked!==null?" disabled":"")+'>'+esc(o)+'</button>'}).join('')+'</div>'+
-      (jPractice?'':jDots())+'<div class="next">'+(jPicked!==null?'<button class="btn" id="jGo">'+(!jPractice&&store.jk.a.length>=JR?"See result":"Next year")+'</button>':'')+'</div>';
+      (jPractice?'':jDots())+'<div class="next">'+(jPicked!==null?'<button class="btn" id="jGo">'+(!jPractice&&store.jk.a.length>=JR?"See result":"Next major")+'</button>':'')+'</div>';
     $("jBody").querySelectorAll(".choices button").forEach(b=>b.onclick=()=>jPick(b.dataset.o));
     const g=$("jGo");if(g){g.onclick=jNext;g.focus()}
   }
@@ -390,30 +415,40 @@ function jRender(){
 }
 function jPick(o){
   if(jPicked!==null)return;
-  jPicked=o;const ok=o===MASTERS[jQ.mi][1];
+  jPicked=o;const ok=o===MR[jQ.qi].w;
   if(!jPractice){store.jk.a.push(ok);if(ok)store.jk.correct++;if(store.jk.a.length===JR)store.jk.played++;save()}
   jRender();
 }
 
-/* ---------- Higher or Lower ---------- */
-let hA=null,hB=null,hScore=0,hReveal=false,hOver=false;
-function hPickB(){let b;do{b=Math.floor(Math.random()*P.length)}while(b===hA||P[b][3]===P[hA][3]);return b}
-function hStart(){hA=Math.floor(Math.random()*P.length);hB=hPickB();hScore=0;hReveal=false;hOver=false;hRender()}
-function hCard(i,show,cls){const G=P[i];return '<div class="card '+cls+'"><p class="who">'+esc(G[0])+'</p><p class="meta">'+esc(G[1])+' · born '+G[2]+'</p>'+(show?'<div class="num">'+G[3]+'</div><div class="lab">major'+(G[3]===1?"":"s")+'</div>':'<div class="num">?</div><div class="hlb"><button id="hMore">More ↑</button><button id="hLess">Fewer ↓</button></div>')+'</div>'}
-function hRender(){
-  let h='<div class="vs">'+hCard(hA,true,"")+'<span class="vsl">vs</span>'+hCard(hB,hReveal,"b")+'</div>';
-  h+='<div class="score"><span>Run<b>'+hScore+'</b></span><span>Best<b>'+store.hl.best+'</b></span></div>';
-  if(hOver)h+='<div class="done" style="margin-top:12px"><h2>'+(hScore>=10?"Tour card earned":hScore>=5?"Made the weekend":"Bogey")+'</h2><p>Run of '+hScore+'. '+esc(P[hB][0])+' has '+P[hB][3]+'.</p><div class="btns"><button class="btn" id="hAgain">Play again</button><button class="btn alt" id="hShare">Copy score</button></div></div>';
-  $("hBody").innerHTML=h;
-  const m=$("hMore"),l=$("hLess");
-  if(m){m.onclick=()=>hAns(true);l.onclick=()=>hAns(false)}
-  const a=$("hAgain");if(a){a.onclick=hStart;a.focus()}
-  const s=$("hShare");if(s)s.onclick=()=>copy("📈 Higher or Lower (golf majors): "+hScore+" in a row. Beat it.\n"+SITE+"/#higher-lower");
+/* ---------- Head to Head ---------- */
+/* Each round picks a question type; both answers stay hidden until the player taps one card. */
+const HCATS=[
+ {q:"Who has more major wins?",make(){let a,b;do{a=rnd(P.length);b=rnd(P.length)}while(a===b||P[a][3]===P[b][3]||(P[a][3]+P[b][3]===0));return{items:[P[a],P[b]].map(p=>({name:p[0],sub:p[1]+" · "+p[4],val:p[3],show:p[3]+" major"+(p[3]===1?"":"s")})),win:P[a][3]>P[b][3]?0:1}}},
+ {q:"Who is older?",make(){let a,b;do{a=rnd(P.length);b=rnd(P.length)}while(a===b||P[a][2]===P[b][2]||Math.abs(P[a][2]-P[b][2])>8);return{items:[P[a],P[b]].map(p=>({name:p[0],sub:p[1]+" · "+p[4],val:p[2],show:"Born "+p[2]})),win:P[a][2]<P[b][2]?0:1}}},
+ {q:"Which major win came first?",make(){let a,b;do{a=rnd(MR.length);b=rnd(MR.length)}while(MR[a].y===MR[b].y||Math.abs(MR[a].y-MR[b].y)>10||MR[a].w===MR[b].w);return{items:[MR[a],MR[b]].map(x=>({name:x.w,sub:x.m,val:x.y,show:String(x.y)})),win:MR[a].y<MR[b].y?0:1}}}
+];
+function rnd(n){return Math.floor(Math.random()*n)}
+let hR=null,hCatI=0,hScore=0,hPick=null,hOver=false,hStarted=false;
+function hNew(){let c;do{c=rnd(HCATS.length)}while(c===hCatI&&Math.random()<.7);hCatI=c;hR=HCATS[c].make();hPick=null;hRender()}
+function hStart(){hStarted=true;hScore=0;hOver=false;hNew()}
+function hCard(it,i){
+  const rev=hPick!==null,cls=rev?(i===hR.win?" win":(i===hPick?" lose":"")):"";
+  return '<button class="card pick'+cls+'" data-i="'+i+'"'+(rev?" disabled":"")+'><p class="who">'+esc(it.name)+'</p><p class="meta">'+esc(it.sub)+'</p><div class="num">'+(rev?esc(it.show):"?")+'</div></button>'
 }
-function hAns(more){
-  if(hReveal)return;
-  hReveal=true;const ok=(P[hB][3]>P[hA][3])===more;
-  if(ok){hScore++;if(hScore>store.hl.best){store.hl.best=hScore;save()}hRender();setTimeout(()=>{hA=hB;hB=hPickB();hReveal=false;hRender()},900)}
+function hRender(){
+  $("hCat").textContent="Round "+(hScore+1);
+  let h='<p class="hq">'+esc(HCATS[hCatI].q)+'</p><div class="vs">'+hCard(hR.items[0],0)+'<span class="vsl">vs</span>'+hCard(hR.items[1],1)+'</div>';
+  h+='<div class="score"><span>Run<b>'+hScore+'</b></span><span>Best<b>'+store.hl.best+'</b></span></div>';
+  if(hOver)h+='<div class="done" style="margin-top:12px"><h2>'+(hScore>=10?"Tour card earned":hScore>=5?"Made the weekend":"Bogey")+'</h2><p>Run of '+hScore+'.</p><div class="btns"><button class="btn" id="hAgain">Play again</button><button class="btn alt" id="hShare">Copy score</button></div></div>';
+  $("hBody").innerHTML=h;
+  $("hBody").querySelectorAll(".card.pick:not([disabled])").forEach(b=>b.onclick=()=>hAns(+b.dataset.i));
+  const a=$("hAgain");if(a){a.onclick=hStart;a.focus()}
+  const s=$("hShare");if(s)s.onclick=()=>copy("⛳ Head to Head: "+hScore+" in a row. Beat it.\n"+SITE+"/#head-to-head");
+}
+function hAns(i){
+  if(hPick!==null)return;
+  hPick=i;
+  if(i===hR.win){hScore++;if(hScore>store.hl.best){store.hl.best=hScore;save()}hRender();setTimeout(hNew,1100)}
   else{hOver=true;hRender()}
 }
 
@@ -425,12 +460,12 @@ function promos(){
   });
 }
 function route(){
-  let v=location.hash.slice(1);if(!GAMES[v])v="pin-seeker";
+  let v=location.hash.slice(1);v={"green-jacket":"major-champs","higher-lower":"head-to-head"}[v]||v;if(!GAMES[v])v="pin-seeker";
   Object.keys(GAMES).forEach(k=>{$("v-"+k).hidden=k!==v});
   document.querySelectorAll("nav a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   $("title").textContent=GAMES[v].t;$("tagline").textContent=GAMES[v].tag;$("hicon").setAttribute("href","#"+GAMES[v].icon);
   document.title=GAMES[v].t;
-  if(v==="higher-lower"&&hA===null)hStart();
+  if(v==="head-to-head"&&!hStarted)hStart();
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
