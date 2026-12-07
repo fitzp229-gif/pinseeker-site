@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8VPR2PQ485"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-8VPR2PQ485');</script>
 <title>Pin Seeker</title>
 <meta name="description" content="Free daily golf games: guess the mystery tour pro, name the winners of golf's majors, and go head to head on golf trivia.">
 <meta property="og:title" content="Pin Seeker: daily golf games">
@@ -296,6 +298,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 if(store.daily.day!==today||store.daily.a!==P[dailyIdx][0])store.daily={day:today,a:P[dailyIdx][0],g:[]};
 if(store.jk.day!==today){store.jk.day=today;store.jk.a=[]}
 
+function track(n,p){try{gtag("event",n,p||{})}catch(e){}}
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200)}
 function copy(txt){try{navigator.clipboard.writeText(txt).then(()=>toast("Copied, now paste it in the group chat"),()=>toast("Couldn't copy"))}catch(e){toast("Couldn't copy")}}
 
@@ -331,7 +334,7 @@ function render(){
   $("stats").innerHTML=[["Played",st.played],["Win %",st.played?Math.round(st.wins/st.played*100):0],["Streak",st.streak],["Best",st.best]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
 }
 function finishDaily(won){
-  const st=store.stats;st.played++;
+  const st=store.stats;st.played++;track("pin_seeker_daily",{result:won?"win":"loss",guesses:guesses.length});
   if(won){st.wins++;st.streak=st.last===today-1?st.streak+1:1;st.best=Math.max(st.best,st.streak);st.last=today}
   else st.streak=0;
 }
@@ -345,7 +348,7 @@ function guess(i){
 function share(){
   const won=guesses.includes(answer);
   const grid=guesses.map(g=>cmp(g,answer).map(c=>c==="hit"?"🟩":c==="near"?"🟨":"⬜").join('')).join('\n');
-  copy("⛳ Pin Seeker #"+dayNo+" "+(won?guesses.length:"X")+"/9\n"+grid+"\n"+SITE);
+  track("share",{game:"pin_seeker"});copy("⛳ Pin Seeker #"+dayNo+" "+(won?guesses.length:"X")+"/9\n"+grid+"\n"+SITE);
 }
 let hits=[],sel=0;
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
@@ -400,7 +403,7 @@ function jRender(){
   if(!jQ&&done&&!jPractice){
     const n=store.jk.a.filter(Boolean).length;
     $("jBody").innerHTML='<div class="done"><h2>'+(n===5?"Perfect round":n>=3?n+" of 5. Solid.":n+" of 5. Back to the range.")+'</h2><p class="cd">New questions in '+untilNext()+'</p>'+jDots()+'<div class="btns" style="margin-top:14px"><button class="btn" id="jShare">Copy result</button><button class="btn alt" id="jPrac">Keep practicing</button></div></div>';
-    $("jShare").onclick=()=>copy("🏆 Major Champs #"+dayNo+" "+n+"/5\n"+store.jk.a.map(x=>x?"🟩":"🟥").join('')+"\n"+SITE+"/#major-champs");
+    $("jShare").onclick=()=>track("share",{game:"major_champs"})||copy("🏆 Major Champs #"+dayNo+" "+n+"/5\n"+store.jk.a.map(x=>x?"🟩":"🟥").join('')+"\n"+SITE+"/#major-champs");
     $("jPrac").onclick=()=>{jPractice=true;jNext()};
   }else{
     const q=MR[jQ.qi];
@@ -417,7 +420,7 @@ function jRender(){
 function jPick(o){
   if(jPicked!==null)return;
   jPicked=o;const ok=o===MR[jQ.qi].w;
-  if(!jPractice){store.jk.a.push(ok);if(ok)store.jk.correct++;if(store.jk.a.length===JR)store.jk.played++;save()}
+  if(!jPractice){store.jk.a.push(ok);if(ok)store.jk.correct++;if(store.jk.a.length===JR){store.jk.played++;track("major_champs_daily",{score:store.jk.a.filter(Boolean).length})}save()}
   jRender();
 }
 
@@ -444,13 +447,13 @@ function hRender(){
   $("hBody").innerHTML=h;
   $("hBody").querySelectorAll(".card.pick:not([disabled])").forEach(b=>b.onclick=()=>hAns(+b.dataset.i));
   const a=$("hAgain");if(a){a.onclick=hStart;a.focus()}
-  const s=$("hShare");if(s)s.onclick=()=>copy("⛳ Head to Head: "+hScore+" in a row. Beat it.\n"+SITE+"/#head-to-head");
+  const s=$("hShare");if(s)s.onclick=()=>track("share",{game:"head_to_head"})||copy("⛳ Head to Head: "+hScore+" in a row. Beat it.\n"+SITE+"/#head-to-head");
 }
 function hAns(i){
   if(hPick!==null)return;
   hPick=i;
   if(i===hR.win){hScore++;if(hScore>store.hl.best){store.hl.best=hScore;save()}hRender();setTimeout(hNew,1100)}
-  else{hOver=true;hRender()}
+  else{hOver=true;track("head_to_head_over",{run:hScore});hRender()}
 }
 
 /* ---------- Cross-promo + routing ---------- */
@@ -465,7 +468,7 @@ function route(){
   Object.keys(GAMES).forEach(k=>{$("v-"+k).hidden=k!==v});
   document.querySelectorAll("nav a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   $("title").textContent=GAMES[v].t;$("tagline").textContent=GAMES[v].tag;$("hicon").setAttribute("href","#"+GAMES[v].icon);
-  document.title=GAMES[v].t;
+  document.title=GAMES[v].t;track("open_game",{game:v});
   if(v==="head-to-head"&&!hStarted)hStart();
   window.scrollTo(0,0);
 }
